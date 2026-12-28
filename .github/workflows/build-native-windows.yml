@@ -1,0 +1,35 @@
+name: Build Native Windows App
+
+on:
+  push:
+    paths:
+      - 'windows-native/**'
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Restore dependencies
+        run: dotnet restore windows-native/GreenNotePro.csproj
+      - name: Publish native EXE
+        run: dotnet publish windows-native/GreenNotePro.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o publish
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GreenNotePro-Native-Windows
+          path: publish/GreenNotePro.exe
+      - name: Upload to Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: publish/GreenNotePro.exe
+          generate_release_notes: true
