@@ -1,10 +1,13 @@
-name: Build and Release
+name: Build and Release GreenNote Pro
 
 on:
   push:
     tags:
       - 'v*'
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   build-windows:
@@ -14,15 +17,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
-      - run: npm ci
+          cache: 'npm'
+      - run: npm install
       - run: npm run build
-      - run: npm install --save-dev electron electron-builder
-      - run: npx electron-builder --win --x64
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - run: npx electron-builder --win --x64 --publish never
       - uses: actions/upload-artifact@v4
         with:
-          name: windows-exe
+          name: greennote-windows
           path: dist/*.exe
 
   build-android:
@@ -33,18 +34,19 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '17'
+          cache: 'gradle'
       - uses: android-actions/setup-android@v3
       - run: chmod +x gradlew
-      - run: ./gradlew assembleRelease
+      - run: ./gradlew assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
         with:
-          name: android-apk
-          path: app/build/outputs/apk/release/*.apk
+          name: greennote-android
+          path: app/build/outputs/apk/debug/*.apk
 
   release:
     needs: [build-windows, build-android]
-    runs-on: ubuntu-latest
     if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
@@ -54,6 +56,6 @@ jobs:
       - uses: softprops/action-gh-release@v2
         with:
           files: |
-            artifacts/windows-exe/*.exe
-            artifacts/android-apk/*.apk
+            artifacts/greennote-windows/*.exe
+            artifacts/greennote-android/*.apk
           generate_release_notes: true
