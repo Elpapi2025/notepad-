@@ -55,7 +55,12 @@
     "recharts": "^2.15.1",
     "tailwind-merge": "^3.0.1",
     "tailwindcss-animate": "^1.0.7",
-    "zod": "^3.24.2"
+    "zod": "^3.24.2",
+    "@monaco-editor/react": "^4.6.0",
+    "monaco-editor": "^0.52.0",
+    "zustand": "^5.0.2",
+    "react-resizable-panels": "^2.1.7",
+    "file-saver": "^2.0.5"
   },
   "devDependencies": {
     "@types/node": "^20",
@@ -66,7 +71,8 @@
     "tailwindcss": "^3.4.1",
     "typescript": "^5",
     "electron": "^31.0.0",
-    "electron-builder": "^24.13.3"
+    "electron-builder": "^24.13.3",
+    "@types/file-saver": "^2.0.7"
   },
   "main": "electron-main.js",
   "build": {
