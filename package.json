@@ -9,7 +9,9 @@
     "build": "NODE_ENV=production next build",
     "start": "next start",
     "lint": "next lint",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "electron": "electron .",
+    "build:desktop": "next build && electron-builder --win --x64"
   },
   "dependencies": {
     "@genkit-ai/google-genai": "^1.20.0",
@@ -62,6 +64,28 @@
     "genkit-cli": "^1.20.0",
     "postcss": "^8",
     "tailwindcss": "^3.4.1",
-    "typescript": "^5"
+    "typescript": "^5",
+    "electron": "^31.0.0",
+    "electron-builder": "^24.13.3"
+  },
+  "main": "electron-main.js",
+  "build": {
+    "appId": "com.greennote.app",
+    "productName": "GreenNote Pro",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "out/**/*",
+      "electron-main.js",
+      "package.json"
+    ],
+    "win": {
+      "target": "nsis"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
   }
 }
